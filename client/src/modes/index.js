@@ -1,4 +1,5 @@
 import demo from './demo.jsx';
+import classic from './classic.jsx';
 
 /**
  * 모드 id → 화면 컴포넌트. 서버의 server/src/modes/index.js 와 id 를 맞춘다.
@@ -8,5 +9,6 @@ import demo from './demo.jsx';
  *  - sendAction({ type, ...payload }): 서버 mode.onAction 으로 전달. 실패 시 토스트로 표시.
  */
 export const modeComponents = {
+  classic,
   demo,
 };
