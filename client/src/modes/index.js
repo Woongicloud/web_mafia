@@ -1,5 +1,6 @@
 import demo from './demo.jsx';
 import classic from './classic.jsx';
+import classicOptions from './classicOptions.jsx';
 
 /**
  * 모드 id → 화면 컴포넌트. 서버의 server/src/modes/index.js 와 id 를 맞춘다.
@@ -11,4 +12,12 @@ import classic from './classic.jsx';
 export const modeComponents = {
   classic,
   demo,
+};
+
+/**
+ * 모드 id → 대기실 설정 컴포넌트 (선택).
+ * props: { options, defaultOptions, playerCount, editable, onChange(newOptions) }
+ */
+export const modeOptionComponents = {
+  classic: classicOptions,
 };

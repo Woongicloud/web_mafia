@@ -82,9 +82,18 @@ export default function ClassicMafia({ view, sendAction }) {
       </section>
 
       {phase === 'discussion' && me.alive && (
-        <button className="classic__wide" onClick={() => send({ type: 'skip' })}>
-          토론 끝내고 투표하기 ({view.skips}/{Math.floor(alive.length / 2) + 1})
-        </button>
+        <div className="classic__row">
+          <button
+            className="classic__wide"
+            disabled={!view.canExtend}
+            onClick={() => send({ type: 'extend' })}
+          >
+            {view.canExtend ? `⏱ 토론 연장 +${view.extendSec}초` : '연장 카드 사용함'}
+          </button>
+          <button className="classic__wide" onClick={() => send({ type: 'skip' })}>
+            투표로 넘어가기 ({view.skips}/{Math.floor(alive.length / 2) + 1})
+          </button>
+        </div>
       )}
 
       {phase === 'vote' && (

@@ -173,3 +173,30 @@ test('방(Room)에서 일반 마피아 한 판 진행', async () => {
   room.endGame(ids[0]);
   assert.equal(room.status, 'lobby');
 });
+
+test('방장 설정: 마피아 수, 직업 선택, 토론 시간', () => {
+  let s = setup(players(8), { mafiaCount: 3, doctor: false, police: true, discussionSec: 247 }, ctx());
+  assert.equal(byRole(s, 'mafia').length, 3);
+  assert.equal(byRole(s, 'doctor').length, 0);
+  assert.equal(byRole(s, 'police').length, 1);
+  assert.equal(s.options.discussionSec, 250); // 10초 단위로 맞춤
+  s = onTimer(s, ctx(1000));
+  assert.equal(s.phaseEndsAt, 1000 + 250 * 1000);
+  assert.throws(() => setup(players(6), { mafiaCount: 3 }, ctx()), /최대 2명/);
+  const d = setup(players(6), {}, ctx());
+  assert.equal(d.options.discussionSec, 180);
+});
+
+test('토론 연장 카드: 1인 1회, +60초, 토론 중에만', () => {
+  let s = onTimer(setup(players(5), {}, ctx()), ctx(1000));
+  const end = s.phaseEndsAt;
+  s = onAction(s, 'p0', { type: 'extend' }, ctx(2000));
+  assert.equal(s.phaseEndsAt, end + 60000);
+  assert.throws(() => onAction(s, 'p0', { type: 'extend' }, ctx(3000)), /한 번만/);
+  assert.equal(getView(s, 'p0').canExtend, false);
+  assert.equal(getView(s, 'p1').canExtend, true);
+  s = onAction(s, 'p1', { type: 'extend' }, ctx(3000));
+  assert.equal(s.phaseEndsAt, end + 120000);
+  s = onTimer(s, ctx(1e12)); // 투표로
+  assert.throws(() => onAction(s, 'p2', { type: 'extend' }, ctx(1e12)), /토론 시간에만/);
+});

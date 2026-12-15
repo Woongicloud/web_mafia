@@ -19,6 +19,8 @@ export const DEFAULT_OPTIONS = {
   voteSec: 45,
   nightSec: 45,
   resultSec: 8,
+  // 토론 연장 카드: 1인 1회, 이만큼 늘어남
+  extendSec: 60,
   // null 이면 인원수에 맞춰 자동 결정
   mafiaCount: null,
   doctor: true,
@@ -84,20 +86,33 @@ function enterPhase(state, phase, now) {
  * players: [{ id, nickname }] (자리 순서)
  * 반환: 새 게임 상태
  */
+/** 방장이 고른 옵션을 안전한 값으로 정리 */
+export function normalizeOptions(options = {}) {
+  const o = { ...DEFAULT_OPTIONS, ...options };
+  const int = (v, d) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : d);
+  // 토론 시간: 10초 단위, 1분~10분
+  o.discussionSec = Math.min(600, Math.max(60, Math.round(int(o.discussionSec, 180) / 10) * 10));
+  o.mafiaCount = o.mafiaCount === null || o.mafiaCount === '' || o.mafiaCount === 'auto' ? null : Math.max(1, int(o.mafiaCount, 1));
+  o.doctor = o.doctor !== false && o.doctor !== 'false';
+  o.police = o.police !== false && o.police !== 'false';
+  return o;
+}
+
 export function setup(players, options = {}, ctx = defaultCtx()) {
   const now = ctx.now;
   const rng = ctx.random;
-  const opts = { ...DEFAULT_OPTIONS, ...options };
+  const opts = normalizeOptions(options);
   const n = players.length;
-  if (n < 4) throw new GameError('클래식 마피아는 최소 4명이 필요합니다.');
+  if (n < 4) throw new GameError('일반 마피아는 최소 4명이 필요합니다.');
   const mafiaCount = opts.mafiaCount ?? defaultMafiaCount(n);
   const roles = [];
   for (let i = 0; i < mafiaCount; i++) roles.push('mafia');
   if (opts.doctor) roles.push('doctor');
   if (opts.police) roles.push('police');
-  if (roles.length >= n || mafiaCount * 2 >= n) {
-    throw new GameError('인원에 비해 특수 역할이 너무 많습니다.');
+  if (mafiaCount * 2 >= n) {
+    throw new GameError(`${n}명이면 마피아는 최대 ${Math.ceil(n / 2) - 1}명까지 가능합니다.`);
   }
+  if (roles.length > n) throw new GameError('인원에 비해 특수 직업이 너무 많습니다.');
   while (roles.length < n) roles.push('citizen');
   const dealt = shuffle(roles, rng);
 
@@ -112,6 +127,7 @@ export function setup(players, options = {}, ctx = defaultCtx()) {
     skips: [],
     night: null,
     investigations: {}, // 경찰 id -> [{ target, isMafia, day }]
+    extendUsed: [], // 토론 연장 카드를 쓴 사람 (게임당 1회)
     lastNight: null, // { killed: id|null, saved: bool }
     lastVote: null, // { executed: id|null, tally: {id: n} }
     chat: [],
@@ -279,6 +295,7 @@ export function onTimer(state, ctx = defaultCtx()) {
 /**
  * action 종류:
  *  { type: 'skip' }                    낮 토론 넘기기 (생존자 과반이 누르면 투표로)
+ *  { type: 'extend' }                  토론 연장 카드 (1인 1회, 기본 +60초)
  *  { type: 'vote', target: id|null }   투표 (null = 기권)
  *  { type: 'night', target: id }       밤 능력 사용 (역할에 따라 처리)
  *  { type: 'chat', text }              채팅 (밤에는 마피아끼리만, 죽은 사람은 죽은 사람끼리)
@@ -320,6 +337,14 @@ export function onAction(state, playerId, action, ctx = defaultCtx()) {
       } else if (s.skips.length > alivePlayers(s).length / 2) {
         advance(s, now);
       }
+      return s;
+    }
+    case 'extend': {
+      if (s.phase !== 'discussion') throw new GameError('토론 시간에만 연장할 수 있습니다.');
+      if (s.extendUsed.includes(me.id)) throw new GameError('연장 카드는 한 게임에 한 번만 쓸 수 있습니다.');
+      s.extendUsed.push(me.id);
+      s.phaseEndsAt = Math.max(s.phaseEndsAt ?? now, now) + s.options.extendSec * 1000;
+      addLog(s, `${me.name}님이 토론 연장 카드를 사용했습니다. (+${s.options.extendSec}초)`);
       return s;
     }
     case 'vote': {
@@ -396,6 +421,8 @@ export function getView(state, playerId) {
         }
       : null,
     skips: state.skips.length,
+    canExtend: !!me && me.alive && !state.extendUsed.includes(me.id),
+    extendSec: state.options.extendSec,
     votedCount: Object.keys(state.votes).length,
     myVote: state.votes[playerId],
     lastVote: state.phase === 'dayResult' || state.phase === 'night' || ended ? state.lastVote : null,

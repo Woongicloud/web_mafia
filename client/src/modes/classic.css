@@ -51,3 +51,13 @@
 .classic__chat form button { width: auto; flex: none; }
 .classic { border-radius: 12px; }
 .classic--day .classic__chat input { background: #fff; color: #222; }
+.classic__row { display: flex; gap: 8px; }
+.classic__row .classic__wide { flex: 1; font-size: 0.9rem; padding: 10px 8px; }
+.classic-opts { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.classic-opts label, .classic-opts__roles, .classic-opts__time { display: flex; align-items: center; gap: 10px; }
+.classic-opts label > span, .classic-opts__roles > span, .classic-opts__time > span { min-width: 72px; font-weight: 600; }
+.classic-opts select { flex: 1; }
+.classic-opts__check { gap: 6px !important; }
+.classic-opts__check input { width: 20px; height: 20px; min-height: 0; padding: 0; }
+.classic-opts__time strong { min-width: 70px; text-align: center; }
+.classic-opts__summary { margin: 8px 0 0; padding-left: 18px; }
