@@ -81,6 +81,19 @@ export default function ClassicMafia({ view, sendAction }) {
         ))}
       </section>
 
+      {phase === 'discussion' && view.voteProposer && (
+        <div className="classic__proposal">
+          <span>
+            🗳 <b>{view.voteProposer}</b>님이 바로 투표를 제안했어요 ({view.skips}/{view.skipNeeded})
+          </span>
+          {me.alive && (
+            <button disabled={view.iSkipped} onClick={() => send({ type: 'skip' })}>
+              {view.iSkipped ? '동의함' : '동의'}
+            </button>
+          )}
+        </div>
+      )}
+
       {phase === 'discussion' && me.alive && (
         <div className="classic__row">
           <button
@@ -90,9 +103,11 @@ export default function ClassicMafia({ view, sendAction }) {
           >
             {view.canExtend ? `⏱ 토론 연장 +${view.extendSec}초` : '연장 카드 사용함'}
           </button>
-          <button className="classic__wide" onClick={() => send({ type: 'skip' })}>
-            투표로 넘어가기 ({view.skips}/{Math.floor(alive.length / 2) + 1})
-          </button>
+          {!view.voteProposer && (
+            <button className="classic__wide" onClick={() => send({ type: 'skip' })}>
+              🗳 바로 투표 제안
+            </button>
+          )}
         </div>
       )}
 

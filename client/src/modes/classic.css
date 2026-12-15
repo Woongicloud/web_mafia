@@ -61,3 +61,6 @@
 .classic-opts__check input { width: 20px; height: 20px; min-height: 0; padding: 0; }
 .classic-opts__time strong { min-width: 70px; text-align: center; }
 .classic-opts__summary { margin: 8px 0 0; padding-left: 18px; }
+.classic__proposal { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(230, 126, 34, 0.2); }
+.classic__proposal span { flex: 1; }
+.classic__proposal button { width: auto; min-height: 0; padding: 8px 14px; background: #e67e22; color: #fff; border: 0; }

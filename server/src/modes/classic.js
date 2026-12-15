@@ -294,7 +294,7 @@ export function onTimer(state, ctx = defaultCtx()) {
 
 /**
  * action 종류:
- *  { type: 'skip' }                    낮 토론 넘기기 (생존자 과반이 누르면 투표로)
+ *  { type: 'skip' }                    바로 투표 제안/동의 (생존자 과반이면 투표로). 역할 확인 단계에선 '확인'
  *  { type: 'extend' }                  토론 연장 카드 (1인 1회, 기본 +60초)
  *  { type: 'vote', target: id|null }   투표 (null = 기권)
  *  { type: 'night', target: id }       밤 능력 사용 (역할에 따라 처리)
@@ -331,10 +331,15 @@ export function onAction(state, playerId, action, ctx = defaultCtx()) {
   switch (action.type) {
     case 'skip': {
       if (s.phase !== 'discussion' && s.phase !== 'roleReveal') throw new GameError('지금은 넘길 수 없습니다.');
-      if (!s.skips.includes(me.id)) s.skips.push(me.id);
+      if (s.skips.includes(me.id)) return s;
+      if (s.phase === 'discussion' && s.skips.length === 0) {
+        addLog(s, `${me.name}님이 바로 투표하자고 제안했습니다. 과반이 동의하면 투표로 넘어갑니다.`);
+      }
+      s.skips.push(me.id);
       if (s.phase === 'roleReveal') {
         if (s.skips.length >= alivePlayers(s).length) advance(s, now);
       } else if (s.skips.length > alivePlayers(s).length / 2) {
+        addLog(s, '과반이 동의해 바로 투표로 넘어갑니다.');
         advance(s, now);
       }
       return s;
@@ -421,6 +426,9 @@ export function getView(state, playerId) {
         }
       : null,
     skips: state.skips.length,
+    skipNeeded: Math.floor(alivePlayers(state).length / 2) + 1,
+    iSkipped: state.skips.includes(playerId),
+    voteProposer: state.phase === 'discussion' && state.skips.length ? player(state, state.skips[0]).name : null,
     canExtend: !!me && me.alive && !state.extendUsed.includes(me.id),
     extendSec: state.options.extendSec,
     votedCount: Object.keys(state.votes).length,

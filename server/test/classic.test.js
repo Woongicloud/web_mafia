@@ -56,9 +56,13 @@ test('전원 투표 시 바로 처형, 동률이면 처형 없음', () => {
   assert.ok(t.players.every((p) => p.alive));
 });
 
-test('토론 넘기기: 과반이 누르면 투표로', () => {
+test('바로 투표 제안: 과반이 동의하면 투표로', () => {
   let s = onTimer(setup(players(5), {}, ctx()), ctx(1e12));
+  assert.equal(getView(s, 'p1').voteProposer, null);
   s = onAction(s, 'p0', { type: 'skip' }, ctx(1e12));
+  assert.equal(getView(s, 'p1').voteProposer, '플레이어0');
+  assert.equal(getView(s, 'p1').skipNeeded, 3);
+  s = onAction(s, 'p0', { type: 'skip' }, ctx(1e12)); // 중복 동의는 무시
   s = onAction(s, 'p1', { type: 'skip' }, ctx(1e12));
   assert.equal(s.phase, 'discussion');
   s = onAction(s, 'p2', { type: 'skip' }, ctx(1e12));
