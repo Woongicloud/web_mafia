@@ -1,0 +1,9 @@
+# Render 무료 웹 서비스 1개로 서버 + 빌드된 클라이언트를 같이 띄운다.
+services:
+  - type: web
+    name: web-mafia
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
