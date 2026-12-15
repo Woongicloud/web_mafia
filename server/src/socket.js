@@ -50,6 +50,9 @@ export function registerSocketHandlers(io, manager) {
       return session;
     };
 
+    // 클라이언트가 리스너를 붙이기 전에 위 emit 이 도착할 수 있으므로 요청형도 둔다
+    handle('modes:list', () => ({ modes: listModes() }));
+
     handle('room:create', ({ token, nickname }) => {
       const room = manager.create();
       try {

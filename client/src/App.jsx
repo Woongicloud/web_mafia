@@ -16,6 +16,7 @@ export default function App() {
   useEffect(() => {
     const onConnect = () => {
       setConnected(true);
+      request('modes:list').then((res) => setModes(res.modes)).catch(() => {});
       // 재접속: 이전에 있던 방이 있으면 자동으로 다시 들어간다
       const code = saved.room;
       if (code) {
