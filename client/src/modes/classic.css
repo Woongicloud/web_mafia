@@ -1,0 +1,66 @@
+.classic {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  min-height: 100%;
+  transition: background 0.6s, color 0.6s;
+}
+.classic--day { background: #fdf6e3; color: #222; }
+.classic--night { background: #141a2e; color: #e6e9f5; }
+
+.classic__header { display: flex; justify-content: space-between; align-items: center; }
+.classic__phase { font-size: 1.2rem; font-weight: 700; }
+.classic__role { padding: 6px 12px; border-radius: 999px; font-weight: 700; background: #888; color: #fff; }
+.classic__role--mafia { background: #c0392b; }
+.classic__role--doctor { background: #27ae60; }
+.classic__role--police { background: #2c6fbb; }
+.classic__role--citizen { background: #7f8c8d; }
+
+.classic__card { padding: 16px; border-radius: 12px; background: rgba(127, 127, 127, 0.15); text-align: center; }
+.classic__card button, .classic__wide, .classic__chat button {
+  padding: 12px 16px; border-radius: 10px; border: 0; font-size: 1rem; font-weight: 600;
+  background: #444; color: #fff;
+}
+.classic__wide { width: 100%; }
+
+.classic__log { font-size: 0.95rem; opacity: 0.9; display: flex; flex-direction: column; gap: 4px; }
+.classic__log--secret { color: #f1c40f; font-weight: 700; }
+.classic__hint { margin: 0; font-weight: 600; }
+
+.classic__players { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.classic__player {
+  width: 100%; min-height: 56px; padding: 10px; border-radius: 10px; border: 2px solid transparent;
+  background: rgba(127, 127, 127, 0.18); color: inherit; text-align: left; font-size: 1rem;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.classic__player:disabled { cursor: default; }
+.classic__player--selected { border-color: #e67e22 !important; background: rgba(230, 126, 34, 0.25) !important; }
+.classic__player--dead { opacity: 0.4; text-decoration: line-through; }
+.classic__name { font-weight: 700; }
+.classic__tags { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.8rem; }
+.classic__tags em { font-style: normal; padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, 0.15); }
+
+.classic__chat { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+.classic__messages { max-height: 30vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; font-size: 0.95rem; }
+.classic__msg--mafia { color: #e74c3c; }
+.classic__msg--dead { color: #95a5a6; font-style: italic; }
+.classic__chat form { display: flex; gap: 6px; }
+.classic__chat input { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #999; font-size: 1rem; }
+.classic__chat input { min-width: 0; width: auto; }
+.classic__chat form button { width: auto; flex: none; }
+.classic { border-radius: 12px; }
+.classic--day .classic__chat input { background: #fff; color: #222; }
+.classic__row { display: flex; gap: 8px; }
+.classic__row .classic__wide { flex: 1; font-size: 0.9rem; padding: 10px 8px; }
+.classic-opts { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.classic-opts label, .classic-opts__roles, .classic-opts__time { display: flex; align-items: center; gap: 10px; }
+.classic-opts label > span, .classic-opts__roles > span, .classic-opts__time > span { min-width: 72px; font-weight: 600; }
+.classic-opts select { flex: 1; }
+.classic-opts__check { gap: 6px !important; }
+.classic-opts__check input { width: 20px; height: 20px; min-height: 0; padding: 0; }
+.classic-opts__time strong { min-width: 70px; text-align: center; }
+.classic-opts__summary { margin: 8px 0 0; padding-left: 18px; }
+.classic__proposal { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(230, 126, 34, 0.2); }
+.classic__proposal span { flex: 1; }
+.classic__proposal button { width: auto; min-height: 0; padding: 8px 14px; background: #e67e22; color: #fff; border: 0; }

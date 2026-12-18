@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { request, saved } from '../socket.js';
+import { modeOptionComponents } from '../modes/index.js';
 
 export default function Lobby({ room, modes, onError }) {
   const isHost = room.hostId === room.meId;
@@ -23,6 +24,8 @@ export default function Lobby({ room, modes, onError }) {
     }
   };
 
+  const Options = modeOptionComponents[room.modeId];
+
   const enough = mode && connected >= mode.minPlayers && connected <= mode.maxPlayers;
 
   return (
@@ -45,6 +48,15 @@ export default function Lobby({ room, modes, onError }) {
           <p className="mode-name">{mode?.name ?? room.modeId}</p>
         )}
         {mode?.description && <p className="muted small">{mode.description}</p>}
+        {Options && mode && (
+          <Options
+            options={room.options || {}}
+            defaultOptions={mode.defaultOptions || {}}
+            playerCount={connected}
+            editable={isHost}
+            onChange={(options) => call('room:setMode', { modeId: room.modeId, options })}
+          />
+        )}
       </section>
 
       <section className="card">
