@@ -3,6 +3,8 @@ import { GameError } from '../engine/GameError.js';
 import { getMode } from '../modes/index.js';
 
 export const MAX_NICKNAME = 12;
+// 게임 중 방장이 이만큼 끊겨 있으면 방장을 넘긴다
+export const HOST_AWAY_GRACE_MS = 30 * 1000;
 
 export function cleanNickname(raw) {
   const nick = String(raw ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_NICKNAME);
@@ -117,6 +119,18 @@ export class Room {
     this.players = this.players.filter((p) => p.connected);
     if (!this.players.some((p) => p.id === this.hostId)) this.#pickNewHost();
     this.#touch();
+  }
+
+  /** 게임 중 방장이 오래 끊겨 있으면 접속 중인 다른 사람에게 방장을 넘긴다. 넘겼으면 true. */
+  passHostIfAway(now = Date.now(), graceMs = HOST_AWAY_GRACE_MS) {
+    if (!this.game) return false;
+    const host = this.#get(this.hostId);
+    if (host && (host.connected || !host.lastSeen || now - host.lastSeen < graceMs)) return false;
+    const next = this.players.find((p) => p.connected && p.id !== this.hostId);
+    if (!next) return false;
+    this.hostId = next.id;
+    this.#touch();
+    return true;
   }
 
   connectedCount() {

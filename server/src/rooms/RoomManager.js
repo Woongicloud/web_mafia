@@ -43,6 +43,7 @@ export class RoomManager {
         this.rooms.delete(code);
         continue;
       }
+      room.passHostIfAway(now);
       if (room.status === 'lobby') {
         for (const p of [...room.players]) {
           if (!p.connected && p.lastSeen && now - p.lastSeen > LOBBY_DISCONNECT_GRACE_MS) room.remove(p.id);

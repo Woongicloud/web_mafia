@@ -33,7 +33,7 @@ if (existsSync(clientDist)) {
 }
 
 registerSocketHandlers(io, manager);
-setInterval(() => manager.sweep(), 30_000).unref();
+setInterval(() => manager.sweep(), 10_000).unref();
 
 httpServer.listen(PORT, () => {
   console.log(`web_mafia server on http://localhost:${PORT} (modes: ${[...modes.keys()].join(', ')})`);
